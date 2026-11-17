@@ -28,3 +28,20 @@ myKyar update — AI အမြန်နှုန်းနှင့် Online Roo
 5. နှစ်ဦးစလုံး browser ကို hard refresh (Mac: Cmd+Shift+R) လုပ်ပြီး Room အသစ်ဖွင့်ကာ code ကို Join လုပ်သူထံ ပို့ပါ။
 
 မှတ်ချက်: PeerJS/WebRTC ချိတ်ဆက်မှုသည် browser permissions, firewall, NAT နှင့် TURN server လိုအပ်မှုတို့အပေါ် မူတည်နိုင်သည်။ မတူညီသော network နှစ်ခုဖြင့် စမ်းသပ်ပြီးမှ production-ready ဟု အတည်ပြုသင့်သည်။
+
+
+Smooth move animation update
+
+ပြင်ဆင်ထားသည်
+1. ကျားရွှေ့ပြီးနောက် အကွက်အသစ်တွင် ရုတ်တရက်ပေါ်လာခြင်းအစား မူလအကွက်မှ နေရာအသစ်သို့ Web Animations ဖြင့် ချောမွေ့စွာ ရွေ့လျားစေသည်။
+2. ပုံမှန်ရွှေ့မှုကို 520 ms ခန့်၊ ဆက်တိုက်စားသည့် လမ်းကြောင်းကို အဆင့်တစ်ဆင့်လျှင် 300 ms ခန့်ဖြင့် ပြသပြီး စုစုပေါင်း 1.4 စက္ကန့်ထက် မကျော်စေပါ။
+3. Online မှ အခြားကစားသူ၏ ရွှေ့မှုကို လက်ခံသည့်အခါတွင်လည်း Animation ပြသသည်။
+4. prefers-reduced-motion ဖွင့်ထားသူများအတွက် လှုပ်ရှားမှုကို မပြသဘဲ Accessibility ကို လေးစားသည်။
+5. CSS/JS cache version ကို တိုးမြှင့်ထားသည်။
+
+စမ်းသပ်မှု
+- JavaScript syntax: အောင်မြင်
+- Engine tests: အောင်မြင်
+- Network protocol mock tests: အောင်မြင်
+- Browser UI test: Playwright dependency မရှိသဖြင့် မစမ်းနိုင်ပါ။
+- Firebase Hosting deploy: မလုပ်ရသေးပါ။

@@ -4,7 +4,7 @@
  const bar=document.createElement('div');bar.className='focus-toolbar';bar.hidden=true;
  function action(text,id){let b=document.createElement('button');b.textContent=text;b.setAttribute('aria-label',document.getElementById(id)?.textContent||text);b.title=document.getElementById(id)?.textContent||text;b.onclick=()=>document.getElementById(id)?.click();bar.append(b);}
  let exit=document.createElement('button');exit.textContent='⛶ ထွက်မယ်';bar.append(exit);
- if(document.getElementById('lesson-board')){action('💡','lesson-hint');action('▶','lesson-step');action('↻','lesson-flip');}else action('↻ Flip','flip');
+ if(document.getElementById('lesson-board')){action('💡','lesson-hint');action('▶','lesson-step');action('↻','lesson-flip');}else {action('↶','undo');action('＋','new');action('↻','flip');action('⚑','end-options');action('⚙','open-settings');}
  document.body.append(bar);
  function setFocus(on){document.body.classList.toggle('board-focus',on);bar.hidden=!on;document.querySelectorAll('[data-fullscreen]').forEach(b=>b.textContent=on?'⛶ ထွက်မယ်':'⛶ Full screen');}
  async function leave(){setFocus(false);if(document.fullscreenElement){try{await document.exitFullscreen();}catch{}}nativeActive=false;}

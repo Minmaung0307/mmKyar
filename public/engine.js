@@ -9,8 +9,26 @@ function steps(b,i,capture){let p=b[i],r=i>>3,c=i%8,result=[];if(!p)return resul
  else {let hit=-1;for(let n=1;n<8;n++){let nr=r+dr*n,nc=c+dc*n;if(!inside(nr,nc))break;let j=nr*8+nc;if(b[j]){if(hit>=0||side(b[j])===side(p))break;hit=j;}else if(capture?hit>=0:hit<0)result.push({to:j,hit});}}
  }return result;}
 function land(b,from,s){let out=b.slice(),p=out[from];out[from]=0;if(s.hit>=0)out[s.hit]=0;if(p===1&&s.to<8)p=3;if(p===2&&s.to>=56)p=4;out[s.to]=p;return out;}
-function moves(state){let jumps=[],walks=[];function chain(b,i,path,hits,wasMan){if(wasMan&&b[i]>2){jumps.push({path,hits});return;}let next=steps(b,i,true);if(!next.length){jumps.push({path,hits});return;}for(let s of next)chain(land(b,i,s),s.to,[...path,s.to],[...hits,s.hit],b[i]<3);}
- for(let i=0;i<64;i++)if(side(state.b[i])===state.turn){let js=steps(state.b,i,true);if(js.length)for(let s of js)chain(land(state.b,i,s),s.to,[i,s.to],[s.hit],state.b[i]<3);else for(let s of steps(state.b,i,false))walks.push({path:[i,s.to],hits:[]});}if(!jumps.length)return walks;const most=jumps.reduce((n,m)=>Math.max(n,m.hits.length),0);return jumps.filter(m=>m.hits.length===most);}
+function moves(state){let jumps=[],walks=[];
+ // Explore every legal capture continuation, including alternative landing squares.
+ // Captured pieces are removed on each recursive step, preventing recapture.
+ function captureDirection(from,to){return [Math.sign((to>>3)-(from>>3)),Math.sign((to%8)-(from%8))];}
+ function chain(b,i,path,hits,wasMan,lastKingDirection=null){
+  if(wasMan&&b[i]>2){jumps.push({path,hits});return;}
+  const king=b[i]>2;
+  // A king cannot immediately reverse along the same diagonal, but may
+  // capture further enemies in the SAME direction on that diagonal.
+  const next=steps(b,i,true).filter(s=>{
+   if(!king||!lastKingDirection)return true;
+   const d=captureDirection(i,s.to);
+   return !(d[0]===-lastKingDirection[0]&&d[1]===-lastKingDirection[1]);
+  });
+  if(!next.length){jumps.push({path,hits});return;}
+  for(const s of next)chain(land(b,i,s),s.to,[...path,s.to],[...hits,s.hit],b[i]<3,king?captureDirection(i,s.to):null);
+ }
+ for(let i=0;i<64;i++)if(side(state.b[i])===state.turn){let js=steps(state.b,i,true);if(js.length)for(let s of js){chain(land(state.b,i,s),s.to,[i,s.to],[s.hit],state.b[i]<3);}else for(let s of steps(state.b,i,false))walks.push({path:[i,s.to],hits:[]});}
+ if(!jumps.length)return walks;const maxCaptures=Math.max(...jumps.map(m=>m.hits.length));return jumps.filter(m=>m.hits.length===maxCaptures);
+}
 function apply(state,m){let b=state.b.slice(),original=b[m.path[0]];for(let k=1;k<m.path.length;k++)b=land(b,m.path[k-1],{to:m.path[k],hit:m.hits[k-1]??-1});let turn=3-state.turn,key=b.join('')+turn;return {...state,b,turn,ply:state.ply+1,quiet:m.hits.length||original!==b[m.path.at(-1)]?0:state.quiet+1,seen:{...state.seen,[key]:(state.seen[key]||0)+1}};}
 function outcome(s){let counts=[0,0,0];s.b.forEach(p=>counts[side(p)]++);if(!counts[1]||!counts[2]){let empty=!counts[1]?1:2;return s.rule==='suicide'?empty:3-empty;}if(!moves(s).length)return s.rule==='suicide'?s.turn:3-s.turn;if(s.quiet>=80||s.seen[s.b.join('')+s.turn]>=3)return 0;return null;}
 // Positive scores favour the side to move. No random moves, including Easy.

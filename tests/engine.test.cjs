@@ -10,6 +10,13 @@ s=empty();s.b[42]=1;s.b[35]=2;s.b[21]=2;let ms=K.moves(s);assert(ms.every(m=>m.h
 for(let who of [1,2]){s=empty();s.turn=who;let flip=i=>who===1?i:63-i;s.b[flip(17)]=who;s.b[flip(10)]=3-who;s.b[flip(12)]=3-who;ms=K.moves(s);assert(ms.every(m=>m.path.length===2));after=K.apply(s,ms[0]);assert.equal(after.b[flip(3)],who+2);assert.equal(after.b[flip(12)],3-who);assert.equal(after.turn,3-who);assert(K.steps(after.b,flip(3),true).length>0);}
 // Screenshot: h6 captures g7 to f8, but d6 survives until black has a turn.
 s=empty();s.b[23]=1;s.b[14]=2;s.b[19]=2;s.b[7]=2;ms=K.moves(s);assert.deepEqual(ms[0].path,[23,5]);after=K.apply(s,ms[0]);assert.equal(after.b[5],3);assert.equal(after.b[19],2);assert.equal(after.turn,2);
+// A king cannot take two opponents on the same uninterrupted diagonal line
+// in one turn; it may choose either side, and the other side survives.
+s=empty();s.b[36]=3;s.b[22]=2;s.b[50]=2;ms=K.moves(s);
+assert(ms.length>0);assert(ms.every(m=>m.hits.length===1));
+assert(ms.every(m=>!(m.hits.includes(22)&&m.hits.includes(50))));
+assert(ms.some(m=>m.hits[0]===22));assert(ms.some(m=>m.hits[0]===50));
+after=K.apply(s,ms[0]);assert.equal(after.turn,2);
 s=empty();s.b[42]=3;s.b[28]=2;assert(K.moves(s).some(m=>m.path[1]===7));assert(K.moves(s).every(m=>m.hits.length));
 s=empty();s.b[1]=1;s.b[62]=2;assert.equal(K.outcome(s),2);s.rule='suicide';assert.equal(K.outcome(s),1);
 s=K.initial();s.quiet=80;assert.equal(K.outcome(s),0);s=K.initial();s.seen[s.b.join('')+'1']=3;assert.equal(K.outcome(s),0);
