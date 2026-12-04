@@ -12,19 +12,18 @@ function land(b,from,s){let out=b.slice(),p=out[from];out[from]=0;if(s.hit>=0)ou
 function moves(state){let jumps=[],walks=[];
  // Explore every legal capture continuation, including alternative landing squares.
  // Captured pieces are removed on each recursive step, preventing recapture.
- function captureDirection(from,to){return [Math.sign((to>>3)-(from>>3)),Math.sign((to%8)-(from%8))];}
- function chain(b,i,path,hits,wasMan,lastKingDirection=null){
+ function captureAxis(from,to){
+  const dr=(to>>3)-(from>>3),dc=(to%8)-(from%8);
+  return Math.sign(dr)===Math.sign(dc)?'\\':'/';
+ }
+ function chain(b,i,path,hits,wasMan,lastKingAxis=null){
   if(wasMan&&b[i]>2){jumps.push({path,hits});return;}
+  // A king cannot capture back along the same diagonal in one turn.
+  // A capture on the other diagonal remains legal.
   const king=b[i]>2;
-  // A king cannot immediately reverse along the same diagonal, but may
-  // capture further enemies in the SAME direction on that diagonal.
-  const next=steps(b,i,true).filter(s=>{
-   if(!king||!lastKingDirection)return true;
-   const d=captureDirection(i,s.to);
-   return !(d[0]===-lastKingDirection[0]&&d[1]===-lastKingDirection[1]);
-  });
+  const next=steps(b,i,true).filter(s=>!king||captureAxis(i,s.to)!==lastKingAxis);
   if(!next.length){jumps.push({path,hits});return;}
-  for(const s of next)chain(land(b,i,s),s.to,[...path,s.to],[...hits,s.hit],b[i]<3,king?captureDirection(i,s.to):null);
+  for(const s of next)chain(land(b,i,s),s.to,[...path,s.to],[...hits,s.hit],b[i]<3,king?captureAxis(i,s.to):null);
  }
  for(let i=0;i<64;i++)if(side(state.b[i])===state.turn){let js=steps(state.b,i,true);if(js.length)for(let s of js){chain(land(state.b,i,s),s.to,[i,s.to],[s.hit],state.b[i]<3);}else for(let s of steps(state.b,i,false))walks.push({path:[i,s.to],hits:[]});}
  if(!jumps.length)return walks;const maxCaptures=Math.max(...jumps.map(m=>m.hits.length));return jumps.filter(m=>m.hits.length===maxCaptures);
