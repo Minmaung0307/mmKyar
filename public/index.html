@@ -16,7 +16,7 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <link rel="stylesheet" href="styles.css?v=17" />
+    <link rel="stylesheet" href="styles.css?v=18" />
   </head>
   <body>
     <header>
@@ -25,8 +25,8 @@
         ><span>မြန်မာကျား<small>MYKYAR · PLAY TOGETHER</small></span></a
       >
       <div class="header-actions">
-        <a class="learn-button" href="./lessons.html"
-          >📖 စည်းမျဉ်း / လေ့ကျင့်ခန်း</a
+        <button id="community-open" class="community-open" type="button" title="နိုင်ငံအလိုက် ကစားသူများ">🌍 <span id="community-countries">—</span> <small>Countries</small> · 👥 <span id="community-players">—</span> <small>Players</small></button>
+        <a class="learn-button" href="./lessons.html" title="စည်းမျဉ်း / လေ့ကျင့်ခန်း" aria-label="စည်းမျဉ်း / လေ့ကျင့်ခန်း">📖</a
         ><button id="sound" aria-label="အသံဖွင့်ပိတ်">အသံ ●</button><button id="voice-sound" title="English voice" aria-label="English voice ဖွင့်ပိတ်">🗣 စကားပြော ○</button>
         <button id="fullscreen" data-fullscreen>⛶ Full screen</button>
       </div>
@@ -295,6 +295,16 @@
       <button id="again" class="primary">ပွဲအသစ်</button
       ><button id="close-result">ကျားကွက်ကြည့်မယ်</button>
     </dialog>
+    <dialog id="community-dialog" class="community-dialog" aria-label="myKyar Community">
+      <div class="community-title"><strong>🌍 myKyar Community</strong><button type="button" id="community-close" aria-label="ပိတ်ရန်">✕</button></div>
+      <p class="community-description">နိုင်ငံအလိုက် စုစုပေါင်း ကစားသူစာရင်း (Live Players မဟုတ်ပါ)</p>
+      
+      <div class="community-join"><label for="community-country">သင့်နိုင်ငံကို ရွေးပါ (GPS မသုံးပါ)</label><div class="community-join-controls"><select id="community-country"><option value="">နိုင်ငံရွေးပါ…</option></select><button type="button" id="community-save">Save</button></div></div>
+      <div id="community-country-list" class="community-country-list"></div>
+      <p id="community-status" class="community-status" role="status">အချက်အလက် ရယူနေပါတယ်…</p>
+      <small class="community-note">စာရင်းသွင်းသူများကိုသာ ရေတွက်ထားပြီး လူဦးရေ အတိအကျ မဟုတ်ပါ။</small>
+    </dialog>
+    <script src="community.js?v=2" defer></script>
     <script src="config.js?v=9"></script>
     <script src="footer.js?v=9"></script>
     <script src="engine.js?v=21"></script>

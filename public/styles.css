@@ -77,3 +77,25 @@ body.settings-open{overflow:hidden}
 .board-focus .game-toolbar{display:flex!important}
 #game-settings #status{display:block}
 @media(max-width:760px){.board-frame,.player,.game-toolbar{width:min(100%,calc(100dvh - 155px))}}
+
+/* Compact community indicator and on-demand country list. */
+.community-open{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:12px;padding:7px 9px;border:1px solid #dfbc7360;border-radius:10px;background:#1b4036;color:#f4eee0}
+.community-open small{font-size:10px;opacity:.85}
+.community-dialog{color:#f4eee0;background:#14342c;border:1px solid #dfbc7350;border-radius:18px;padding:18px;width:min(440px,calc(100vw - 24px));max-height:min(85dvh,700px);overflow:auto;box-shadow:0 24px 80px #000a}
+.community-dialog::backdrop{background:#000a}
+.community-title{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:18px}
+.community-title button{min-width:38px;min-height:38px}
+.community-description,.community-status,.community-note{font-size:12px;color:#d3d7cb}
+.community-metrics{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:10px 0}
+.community-join{padding:10px;background:#ffffff0c;border-radius:10px;margin:10px 0}
+.community-join label{font-size:12px;display:block;margin-bottom:7px}
+.community-join-controls{display:flex;gap:8px}
+.community-join-controls select{min-width:0;flex:1}
+.community-country-list{display:grid;gap:3px;max-height:34dvh;overflow:auto}
+.community-country-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 6px;border-bottom:1px solid #ffffff19;font-size:13px}
+.community-country-row strong{white-space:nowrap;font-size:12px}
+@media(max-width:700px){.community-open{padding:5px 6px;font-size:11px}.community-open small{display:none}}
+
+.header-actions .learn-button{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:48px;min-height:44px;padding:8px 12px;border:1px solid #ffffff33;border-radius:12px;background:#1b4036;color:#f4eee0;font-size:22px;line-height:1;text-decoration:none;box-shadow:none}
+.header-actions .learn-button:hover,.header-actions .learn-button:focus-visible{background:#275448;border-color:#dfbc7370}
+@media(max-width:760px){.header-actions .learn-button{flex:0 0 auto;min-width:44px}}

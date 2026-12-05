@@ -1,6 +1,6 @@
 /* myKyar: online-first updates with offline fallback for installed games. */
-const CACHE = 'mykyar-offline-v9-english-endgame';
-const CORE = ["/", "/ai-worker.js", "/app.js", "/sound-effects.js", "/apple-touch-icon.png", "/board-view.js", "/config.js", "/endgame-data.js", "/engine.js", "/favicon.ico", "/footer.js", "/icon-192.png", "/icon-512.png", "/index.html", "/lesson-data.js", "/lessons.html", "/lessons.js", "/manifest.webmanifest", "/network-config.js", "/privacy.html", "/puzzle-data.js", "/styles.css", "/terms.html"];
+const CACHE = 'mykyar-offline-v11-community-ui';
+const CORE = ["/", "/ai-worker.js", "/app.js", "/sound-effects.js", "/apple-touch-icon.png", "/board-view.js", "/config.js", "/community.js", "/endgame-data.js", "/engine.js", "/favicon.ico", "/footer.js", "/icon-192.png", "/icon-512.png", "/index.html", "/lesson-data.js", "/lessons.html", "/lessons.js", "/manifest.webmanifest", "/network-config.js", "/privacy.html", "/puzzle-data.js", "/styles.css", "/terms.html"];
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
