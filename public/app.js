@@ -1,5 +1,5 @@
 'use strict';
-const $=id=>document.getElementById(id);let state=Kyar.initial(),mode='ai',level='medium',prefix=[],history=[],last=[],flipped=false,worker=null,token=0,busy=false,sound=true,shown=-1,peer=null,conn=null,mySide=1,isHost=false,session=0,netReady=false,pending=false,netTimer,round=0,hostSide=1,rematchChoice=null,localOneSide=1,finalResult=null,endReason="",promptOpen=false,nextPromptQuiet=20;
+const $=id=>document.getElementById(id);let state=Kyar.initial(),mode='ai',level='medium',prefix=[],history=[],last=[],flipped=false,worker=null,aiTimer=null,token=0,busy=false,sound=true,shown=-1,peer=null,conn=null,mySide=1,isHost=false,session=0,netReady=false,pending=false,netTimer,round=0,hostSide=1,rematchChoice=null,localOneSide=1,finalResult=null,endReason="",promptOpen=false,nextPromptQuiet=20;
 const names={1:'ကစားသူ ၁',2:'ကစားသူ ၂'};
 const piecePalette={'#171717':'အနက်ရောင်','#c83b32':'အနီရောင်','#1769aa':'အပြာရောင်','#238653':'အစိမ်းရောင်','#d6a52b':'ရွှေရောင်','#8848b8':'ခရမ်းရောင်','#f08a24':'လိမ္မော်ရောင်','#f1eee7':'အဖြူရောင်'};
 let moveAnimationActive=false,moveAnimationEpoch=0;
@@ -11,7 +11,7 @@ function choosePieceColor(side,value){const other=3-side;if(value===pieceColors[
 function gameOutcome(){return finalResult===null?Kyar.outcome(state):finalResult;}
 function message(t){$('status').textContent=t;}
 function beep(win=false){if(window.KyarSound)return;if(!sound)return;try{let C=window.AudioContext||window.webkitAudioContext;let a=beep.ctx||(beep.ctx=new C());a.resume();for(let k=0;k<(win?4:1);k++){let o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=win?440+k*110:330;let t=a.currentTime+k*.13;g.gain.setValueAtTime(.04,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);o.start(t);o.stop(t+.13);}}catch{}}
-function cancelAI(){token++;worker?.terminate();worker=null;busy=false;}
+function cancelAI(){token++;clearTimeout(aiTimer);aiTimer=null;worker?.terminate();worker=null;busy=false;}
 // Animate a completed move along its actual route after the board has re-rendered.
 function animatePieceMove(path,done=()=>{}){
  const board=$('board');
@@ -42,7 +42,40 @@ function render(){applyPieceColors();let legal=Kyar.moves(state),end=gameOutcome
 function clickSquare(i){if(!canPlay())return;let legal=Kyar.moves(state),matches=legal.filter(m=>prefix.every((x,k)=>m.path[k]===x)&&m.path[prefix.length]===i);if(prefix.length&&matches.length){prefix.push(i);let complete=matches.find(m=>m.path.length===prefix.length);if(complete)submit(complete);else render();return;}if(prefix.length>1)return;if(legal.some(m=>m.path[0]===i)){prefix=[i];render();}else{prefix=[];render();}}
 function commit(m){const before=state;history.push(state);state=Kyar.apply(state,m);window.KyarSound?.move(before,m,state);last=m.path;prefix=[];beep();render();animatePieceMove(m.path,()=>runAI());}
 function submit(m){if(mode==='remote'){if(isHost){commit(m);sendState();}else{pending=true;prefix=[];conn.send({type:'move',version:4,round,ply:state.ply,path:m.path});render();}}else commit(m);}
-function runAI(){if(promptOpen||mode!=='ai'||state.turn!==2||gameOutcome()!==null)return;cancelAI();busy=true;let t=token;render();worker=new Worker('ai-worker.js?v=10');worker.onmessage=e=>{if(e.data.token!==token)return;let m=Kyar.moves(state).find(x=>JSON.stringify(x.path)===JSON.stringify(e.data.move?.path));cancelAI();if(m)commit(m);};worker.onerror=()=>{cancelAI();message('စက်ရုပ်ကို စတင်မရပါ။ ပွဲအသစ်ကို နှိပ်ပါ။');};worker.postMessage({token:t,state,level});}
+function runAI(){
+ if(promptOpen||mode!=='ai'||state.turn!==2||gameOutcome()!==null)return;
+ cancelAI();busy=true;const t=token,position=state;
+ const legal=Kyar.moves(position);
+ if(!legal.length){busy=false;render();return;}
+ let best=legal[0],completedDepth=0,finished=false;
+ const accept=()=>{
+  if(finished||t!==token||state!==position)return;
+  finished=true;
+  const chosen=best;
+  cancelAI();
+  commit(chosen);
+ };
+ render();
+ // A worker can overrun its internal search deadline during a very large
+ // capture-tree expansion. This wall-clock limit keeps the game responsive.
+ aiTimer=setTimeout(accept,2200);
+ try{
+  worker=new Worker('ai-worker.js?v=11');
+  worker.onmessage=e=>{
+   if(finished||e.data.token!==token||state!==position)return;
+   if(e.data.move){
+    const candidate=legal.find(x=>x.path.length===e.data.move.path?.length&&x.path.every((v,i)=>v===e.data.move.path[i]));
+    if(candidate&&(!e.data.progress||e.data.depth>=completedDepth)){
+     best=candidate;
+     if(e.data.progress)completedDepth=e.data.depth;
+    }
+   }
+   if(e.data.done)accept();
+  };
+  worker.onerror=()=>accept();
+  worker.postMessage({token:t,state:position,level});
+ }catch{accept();}
+}
 function fresh(){window.KyarSound?.reset();stopMoveAnimation();cancelAI();finalResult=null;endReason="";promptOpen=false;nextPromptQuiet=20;$('draw-choice').close();state=Kyar.initial($('rule').value);history=[];last=[];prefix=[];shown=-1;pending=false;$('result').close();render();}
 $('new').onclick=()=>{if(mode==='remote'&&netReady&&gameOutcome()!==null){$('result').showModal();return;}if(mode!=='remote'&&(!state.ply||confirm('လက်ရှိပွဲကို ရပ်ပြီး ပွဲအသစ်စမလား။')))fresh();};$('again').onclick=()=>{if(mode!=='remote')fresh();};$('close-result').onclick=()=>$('result').close();$('flip').onclick=()=>{flipped=!flipped;render();};$('undo').onclick=()=>{if(mode==='remote'||!history.length)return;window.KyarSound?.reset();stopMoveAnimation();cancelAI();finalResult=null;endReason='';promptOpen=false;$('draw-choice').close();if(mode==='ai'){state=history.pop();if(state.turn===2&&history.length)state=history.pop();}else state=history.pop();last=[];prefix=[];shown=-1;nextPromptQuiet=state.quiet+20;$('result').close();render();};$('mode').onchange=()=>{disconnect();mode=$('mode').value;localOneSide=1;$('ai-options').hidden=mode!=='ai';$('remote-options').hidden=mode!=='remote';fresh();};$('rule').onchange=fresh;$('red-color').onchange=e=>choosePieceColor(1,e.target.value);$('black-color').onchange=e=>choosePieceColor(2,e.target.value);$('levels').onclick=e=>{if(e.target.dataset.level){level=e.target.dataset.level;render();if(busy){cancelAI();runAI();}}};$('sound').onclick=()=>window.KyarSound?.toggle();$('voice-sound').onclick=()=>window.KyarSound?.toggleVoice();$('fullscreen').onclick=()=>window.KyarView?.toggle();
 // An offer is not a claim that the current position is a proven draw.
